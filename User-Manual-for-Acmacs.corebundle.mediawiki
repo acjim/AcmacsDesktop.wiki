@@ -1,0 +1,123 @@
+MANUAL
+
+Usage: api-acjim.py [options] <input.json> <input.data> <output.json> [<output.acd1.bz2>]
+
+API for Ronald Moore's 2015 team (acjim).
+
+get_map - Obtains map data (coordinates, plot specification)
+  `Mandatory data fields:`
+  `Optional data fields:`
+    `error_lines: bool (default: False)`
+    `blob_stress_diff: float (default: 0.1)`
+    `blob_number_of_directions: int (default: 36)`
+    `blobs: bool (default: False)`
+    `projection: int (default: 0)`
+  `Result object:`
+    `'error_lines' - for each antigen and serum list of opposite coordinates for each error line`
+    `'map':`
+      `'scale' - information about general scales for labels and points`
+      `'transformation' - map transformation matrix, to apply to layout to properly orient the map`
+      `'styles':`
+        `'points' - index in styles list for each point`
+        `'styles' - list of point properties to show`
+        `'drawing_order' - list of point indices in order of drawing, so the last indices are drawn on top of the first ones`
+      `'version' - ignore`
+      `'viewport_size' - width and height of the viewport`
+      `'show_labels' - if labels must be shown initially`
+      `'layout' - list of coordinates of the objects on the map`
+      `'background' - object describing background color and borderline (can be ignored)`
+      `'diameter' - width and height of the map (usually the same and whole numbers)`
+      `'viewport_origin' - origin of the viewport to show the map`
+      `'center' - coordinates of the center of the map`
+      `'border_space' - space to leave around the map, in units`
+      `'grid' - information about grid to show`
+      `'point_info' - list of objects with information about each point, can be used to cosntruct point label`
+      `'point_indices_per_page' - for time series, ignore it`
+    `'blobs' - for each point radii of a blob perimeter for each direction`
+
+get_table - Obtains table data (antigens, sera, titers) to present it to the user.
+  Mandatory data fields:
+  Result object:
+    'table':
+      'titers':
+        'titers_list_of_list' - list of lists of titers
+        'number_of_layers' - 0 - for simple table, >1 - for multi-layered table
+      'sera' - list of object with various serum attributes: name, serum_id, passage, serum_species, reassortant, mutations
+      'type' - antigenic or genetic
+      'antigens' - list of object with various antigen attributes: date, name, passage, passage_type, reference, reassortant, mutations
+      'names_unmodifiable' - true to stop acmacs parsing antigen and serum names
+    'info':
+      'name' -
+      'author' -
+      'lab' -
+      'comment' -
+      'date' - YYYY-MM-DD[.VVV] - date of assay and optional number (if multiple similar assays performed on that day)
+      'influenza':
+        'rbc_species' - guinea-pig
+        'rbc_id' -
+        'virus_type' - A(H3N2)
+      'virus' - influenza, hpv, denge, generic
+      'sera_species' - serum species
+      'assay' - HI
+
+import - Imports table or chart in one of the supported by acmacs format (txt, xls, acd1, etc.)
+  Mandatory data fields:
+    name: str
+  Optional data fields:
+    parse_antigen_names: bool (default: False)
+  Result object:
+    'messages' - list of strings reporting warning and fixes occured during table importing
+
+make_new_projection_and_relax - Relaxes existing map.
+  Mandatory data fields:
+    coordinates: list
+    projection: int
+  Optional data fields:
+    error_lines: bool (default: False)
+    blob_stress_diff: float (default: 0.1)
+    blobs: bool (default: False)
+    rough_optimization: bool (default: False)
+    map: bool (default: False)
+    blob_number_of_directions: int (default: 36)
+  Result object:
+    'map' - see result.map of get_map command
+    'error_lines' - see result.error_lines of get_map command
+    'stress' - resulting stress
+    'blobs' - see result.blobs of get_map command
+    'projection' - resulting projection number
+
+relax - Makes map
+  Mandatory data fields:
+    number_of_dimensions: int
+    number_of_optimizations: int
+  Optional data fields:
+    error_lines: bool (default: False)
+    minimum_column_basis: str (default: 'none')
+    disconnect_having_few_titers: bool (default: True)
+    rough_optimization: bool (default: False)
+    best_map: bool (default: False)
+    blob_number_of_directions: int (default: 36)
+    blob_stress_diff: float (default: 0.1)
+    blobs: bool (default: False)
+  Result object:
+    'error_lines' - see result.error_lines of get_map command
+    'best_map' - see result.map of get_map command
+    'blobs' - see result.blobs of get_map command
+    'stresses' - list of stresses of all projections stored in the chart
+
+Options:
+  -h, --help            show this help message and exit
+  --test                Test the program.
+  --log-file=LOG_FILE   Send all the logging output to that file.
+  --log-level=LOG_LEVEL
+                        Logging level (default: INFO).
+  --debug               Set logging level to DEBUG.
+  --warning             Set logging level to WARNING.
+  --log-passages=LOG_PASSAGES
+                        Send logging output for the passages module(s) to that
+                        file.
+  --log-serum-id=LOG_SERUM_ID
+                        Send logging output for the serum_id module(s) to that
+                        file.
+  --no-memory-leaks     Do not report memory leaks on exit.
+  --memory-usage        Report memory usage on exit.
