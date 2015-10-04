@@ -105,6 +105,15 @@ relax - Makes map
     'blobs' - see result.blobs of get_map command
     'stresses' - list of stresses of all projections stored in the chart
 
+update_table - Updates table with changes supplied by the user. Supplied data corresponds to the data obtained via get_table command. Antigens/sera can be removed and new antigens/sera can be added. Modifying titers, removing/adding antigens/sera is forbidden if chart has projections and remove_existing_projections optional argument is false (default).
+  Mandatory data fields:
+    table: dict
+    version: int
+    info: dict
+  Optional data fields:
+    remove_existing_projections: bool (default: False)
+  Result object:
+
 Options:
   -h, --help            show this help message and exit
   --test                Test the program.
