@@ -108,9 +108,12 @@ import - Imports table or chart in one of the supported by acmacs format (txt, x
 make_new_projection - Clones existing projection and updates coordinates in it.
   Mandatory data fields:
     coordinates: list
-    projection: int
+    projection: int or str
+  Optional data fields:
+    comment: str (default: '')
   Result object:
     'stress' - resulting stress
+    'comment' - resulting projection comment (if provided)
     'projection' - resulting projection number
 
 relax - Makes map
@@ -131,6 +134,28 @@ relax - Makes map
     'blobs' - see result.blobs of get_map command
     'stresses' - list of stresses of all projections stored in the chart
     'error_lines' - see result.error_lines of get_map command
+
+relax_existing - Relaxes existing projection
+  Mandatory data fields:
+    projection: int or str
+  Optional data fields:
+    rough_optimization: bool (default: False)
+  Result object:
+    'stress' - resulting stress
+    'comment' - resulting projection comment (if present)
+    'projection' - resulting projection number (may difer from passed)
+
+set_disconnected_points - Sets disconnection attribute for the listed points. Disconnected points are not touched by the optimization engine, they are not moved and they do not contribute to stress. If list is empty, all points are made connected (regular). Passed list contains just point indices, first come antigens starting with 0, then come sera, index of the first serum is equal to the number of antigens in the table.
+  Mandatory data fields:
+    disconnected: list
+    projection: int or str
+  Result object:
+
+set_unmovable_points - Sets unmovable attribute for the listed points. Unmovable points cannot be moved by the optimization engine, their coordinates are fixed, but they do contribute to stress. If list is empty, all points are made movable (regular). Passed list contains just point indices, first come antigens starting with 0, then come sera, index of the first serum is equal to the number of antigens in the table.
+  Mandatory data fields:
+    unmovable: list
+    projection: int or str
+  Result object:
 
 update_table - Updates table with changes supplied by the user. Supplied data corresponds to the data obtained via get_table command. Antigens/sera can be removed and new antigens/sera can be added. Modifying titers, removing/adding antigens/sera is forbidden if chart has projections and remove_existing_projections optional argument is false (default).
   Mandatory data fields:
